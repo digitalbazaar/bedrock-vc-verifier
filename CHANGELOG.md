@@ -8,6 +8,9 @@
   as verified when any one proof verified. The failure is reported like any
   other verification error: `verified` and `presentationResult.verified` are
   `false`, and `error` is a `VerificationError`.
+- Verify the proofs on a presentation even when `checks` omits `"proof"`.
+  Without the `"proof"` check, a presentation may still be unsigned, but any
+  proofs it carries must now all verify. Previously, they were not checked.
 
 ## 24.4.0 - 2026-11-18
 
