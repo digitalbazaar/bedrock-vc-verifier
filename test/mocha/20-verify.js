@@ -1451,6 +1451,68 @@ describe('verify APIs', () => {
       error.data.presentationResult.results.map(r => r.verified)
         .should.have.members([true, false]);
     });
+    describe('without the "proof" check', () => {
+      async function _verify({proofChallenges}) {
+        const presentation = vc.createPresentation({
+          holder: 'did:test:foo',
+          id: 'urn:uuid:3e793029-d699-4096-8e74-5ebd956c3137',
+          verifiableCredential: structuredClone(mockCredentials[0])
+        });
+        const {data: {challenge}} = await helpers.createChallenge(
+          {capabilityAgent, verifierId});
+        for(const proofChallenge of proofChallenges) {
+          const {methodFor} = await didKeyDriver.generate();
+          await vc.signPresentation({
+            presentation,
+            suite: new Ed25519Signature2020(
+              {key: methodFor({purpose: 'authentication'})}),
+            challenge: proofChallenge ?? challenge,
+            documentLoader: brDocLoader
+          });
+        }
+        const zcapClient = helpers.createZcapClient({capabilityAgent});
+        return zcapClient.write({
+          url: `${verifierId}/presentations/verify`,
+          capability: rootZcap,
+          json: {
+            options: {challenge, checks: []},
+            verifiablePresentation: presentation
+          }
+        });
+      }
+
+      it('verifies a presentation whose proof verifies', async () => {
+        // `undefined` signs with the verifier's challenge
+        const result = await _verify({proofChallenges: [undefined]});
+        result.data.verified.should.equal(true);
+      });
+      it('fails a presentation whose proof fails', async () => {
+        let error;
+        try {
+          await _verify({proofChallenges: ['a-different-challenge']});
+        } catch(e) {
+          error = e;
+        }
+        should.exist(error);
+        error.status.should.equal(400);
+        error.data.verified.should.equal(false);
+        error.data.presentationResult.verified.should.equal(false);
+      });
+      it('fails a presentation when any of its proofs fails', async () => {
+        let error;
+        try {
+          await _verify(
+            {proofChallenges: ['a-different-challenge', undefined]});
+        } catch(e) {
+          error = e;
+        }
+        should.exist(error);
+        error.status.should.equal(400);
+        error.data.verified.should.equal(false);
+        error.data.error.errors[0].message.should.equal(
+          'Every proof on the presentation must verify.');
+      });
+    });
     const [mockCredential] = mockCredentials;
     it('verifies a VC-JWT enveloped VP', async () => {
       let verifiableCredential = structuredClone(mockCredential);
