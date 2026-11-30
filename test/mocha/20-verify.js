@@ -1395,6 +1395,62 @@ describe('verify APIs', () => {
         });
       });
     }
+    it('fails a presentation when any of its proofs fails', async () => {
+      const verifiableCredential = structuredClone(mockCredentials[0]);
+      const presentation = vc.createPresentation({
+        holder: 'did:test:foo',
+        id: 'urn:uuid:3e793029-d699-4096-8e74-5ebd956c3137',
+        verifiableCredential
+      });
+
+      // first proof is for a different challenge, so it will not verify
+      const {methodFor: methodForFirst} = await didKeyDriver.generate();
+      await vc.signPresentation({
+        presentation,
+        suite: new Ed25519Signature2020(
+          {key: methodForFirst({purpose: 'authentication'})}),
+        challenge: 'a-different-challenge',
+        documentLoader: brDocLoader
+      });
+
+      // second proof is for the verifier's challenge, so it will verify
+      const {data: {challenge}} = await helpers.createChallenge(
+        {capabilityAgent, verifierId});
+      const {methodFor: methodForSecond} = await didKeyDriver.generate();
+      await vc.signPresentation({
+        presentation,
+        suite: new Ed25519Signature2020(
+          {key: methodForSecond({purpose: 'authentication'})}),
+        challenge,
+        documentLoader: brDocLoader
+      });
+      presentation.proof.should.have.length(2);
+
+      let error;
+      try {
+        const zcapClient = helpers.createZcapClient({capabilityAgent});
+        await zcapClient.write({
+          url: `${verifierId}/presentations/verify`,
+          capability: rootZcap,
+          json: {
+            options: {challenge, checks: ['proof']},
+            verifiablePresentation: presentation
+          }
+        });
+      } catch(e) {
+        error = e;
+      }
+      should.exist(error);
+      error.status.should.equal(400);
+      error.data.verified.should.equal(false);
+      error.data.error.name.should.equal('VerificationError');
+      error.data.error.errors[0].message.should.equal(
+        'Every proof on the presentation must verify.');
+      error.data.presentationResult.verified.should.equal(false);
+      error.data.presentationResult.results.should.have.length(2);
+      error.data.presentationResult.results.map(r => r.verified)
+        .should.have.members([true, false]);
+    });
     const [mockCredential] = mockCredentials;
     it('verifies a VC-JWT enveloped VP', async () => {
       let verifiableCredential = structuredClone(mockCredential);

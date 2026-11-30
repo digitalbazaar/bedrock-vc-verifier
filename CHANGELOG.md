@@ -1,5 +1,14 @@
 # bedrock-vc-verifier ChangeLog
 
+## 24.4.1 - 2026-11-dd
+
+### Fixed
+- Fail `POST /presentations/verify` unless every proof on the presentation
+  verifies. Previously, a presentation with more than one proof was reported
+  as verified when any one proof verified. The failure is reported like any
+  other verification error: `verified` and `presentationResult.verified` are
+  `false`, and `error` is a `VerificationError`.
+
 ## 24.4.0 - 2026-11-18
 
 ### Added
