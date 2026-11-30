@@ -1,6 +1,6 @@
 # bedrock-vc-verifier ChangeLog
 
-## 24.4.1 - 2026-11-dd
+## 24.4.1 - 2026-11-30
 
 ### Fixed
 - Fail `POST /presentations/verify` unless every proof on the presentation
