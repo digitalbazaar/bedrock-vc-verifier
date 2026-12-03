@@ -1,5 +1,10 @@
 # bedrock-vc-verifier ChangeLog
 
+## 24.5.0 - 2026-12-dd
+
+### Changed
+- Use `@bedrock/service-core@12`.
+
 ## 24.4.1 - 2026-11-30
 
 ### Fixed
