@@ -2401,6 +2401,75 @@ describe('verify APIs', () => {
       failedProofResult.verified.should.equal(false);
       failedProofResult.error.message.should.equal('Invalid signature.');
     });
+    it('fails a VC-JWT + DI VP with an invalid credential', async () => {
+      let verifiableCredential = structuredClone(mockCredential);
+      delete verifiableCredential.proof;
+      // for simplicity, sign with existing capability agent
+      const signer = capabilityAgent.getSigner();
+      signer.algorithm = 'Ed25519';
+      verifiableCredential.issuer = capabilityAgent.id;
+      verifiableCredential = await vc.issue({
+        credential: verifiableCredential,
+        documentLoader: brDocLoader,
+        suite: new Ed25519Signature2020({signer})
+      });
+      // modify the credential after issuance
+      verifiableCredential.credentialSubject.id = 'did:example:other';
+
+      const presentation = vc.createPresentation({
+        holder: capabilityAgent.id,
+        id: 'urn:uuid:3e793029-d699-4096-8e74-5ebd956c3137'
+      });
+      presentation.verifiableCredential = verifiableCredential;
+
+      // get challenge from verifier
+      const {data: {challenge}} = await helpers.createChallenge(
+        {capabilityAgent, verifierId});
+
+      const domain = 'rp.example';
+      await vc.signPresentation({
+        presentation,
+        suite: new Ed25519Signature2020({signer}),
+        challenge,
+        domain,
+        documentLoader: brDocLoader
+      });
+
+      const envelopedPresentation = await helpers.envelopePresentation({
+        verifiablePresentation: presentation,
+        challenge,
+        domain,
+        signer
+      });
+
+      let error;
+      let result;
+      try {
+        const zcapClient = helpers.createZcapClient({capabilityAgent});
+        result = await zcapClient.write({
+          url: `${verifierId}/presentations/verify`,
+          capability: rootZcap,
+          json: {
+            options: {
+              challenge,
+              domain,
+              checks: ['proof']
+            },
+            verifiablePresentation: envelopedPresentation
+          }
+        });
+      } catch(e) {
+        error = e;
+      }
+      should.exist(error);
+      should.not.exist(result);
+      should.exist(error.data.verified);
+      error.data.verified.should.equal(false);
+      // the presentation proofs verify; only the credential fails
+      error.data.presentationResult.verified.should.equal(true);
+      error.data.credentialResults.should.have.length(1);
+      error.data.credentialResults[0].verified.should.equal(false);
+    });
     it('verifies a valid presentation w/oauth2 w/root scope', async () => {
       // get signing key
       const {methodFor} = await didKeyDriver.generate();
