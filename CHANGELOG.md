@@ -1,8 +1,8 @@
 # bedrock-vc-verifier ChangeLog
 
-## 24.4.2 - 2026-12-dd
+## 24.4.2 - 2026-12-04
 
-### Changed
+### Fixed
 - Include credential results in `verified` for VC-JWT enveloped
   presentations that carry a presentation `proof`.
 
