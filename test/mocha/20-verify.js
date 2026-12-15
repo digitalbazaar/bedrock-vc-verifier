@@ -1018,8 +1018,7 @@ describe('verify APIs', () => {
         verifiableCredential: mockCredentials[0]
       });
       data.verified.should.equal(true);
-      // the credential is returned only when returnCredential is set
-      data.should.not.have.property('credential');
+      data.credential.should.be.an('object');
       data.results.should.be.an('object');
       data.results.should.not.be.an('array');
       data.results.proof.should.be.an('array');
@@ -1128,8 +1127,8 @@ describe('verify APIs', () => {
         data.credential.should.eql(verifiableCredential);
       });
 
-    it('returns the JWT envelope when returnCredential is true and the JWT ' +
-      'does not verify', async () => {
+    it('returns the JWT envelope only when returnCredential is true and the ' +
+      'JWT does not verify', async () => {
       let verifiableCredential = structuredClone(mockCredentials[0]);
       delete verifiableCredential.proof;
       const signer = capabilityAgent.getSigner();
@@ -1144,22 +1143,28 @@ describe('verify APIs', () => {
       const i = id.length - 10;
       const c = id[i] === 'A' ? 'B' : 'A';
       verifiableCredential.id = id.slice(0, i) + c + id.slice(i + 1);
-      let error;
-      try {
-        await verifyWith({
-          options: {
-            checks: ['proof'],
-            responseFormat: 'vcalm-v1',
-            returnCredential: true
-          },
-          verifiableCredential
-        });
-      } catch(e) {
-        error = e;
+      for(const returnCredential of [true, false, undefined]) {
+        let error;
+        try {
+          await verifyWith({
+            options: {
+              checks: ['proof'],
+              responseFormat: 'vcalm-v1',
+              returnCredential
+            },
+            verifiableCredential
+          });
+        } catch(e) {
+          error = e;
+        }
+        should.exist(error);
+        error.data.verified.should.equal(false);
+        if(returnCredential) {
+          error.data.credential.should.eql(verifiableCredential);
+        } else {
+          error.data.should.not.have.property('credential');
+        }
       }
-      should.exist(error);
-      error.data.verified.should.equal(false);
-      error.data.credential.should.eql(verifiableCredential);
     });
 
     it('returns no credential when returnCredential is true and the ' +

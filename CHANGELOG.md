@@ -6,11 +6,9 @@
 - Add `options.returnCredential` to `POST /credentials/verify` in `vcalm-v1`.
   When `true`, the response includes `credential` in the form it was verified
   in: for an envelope that verifies, such as a VC-JWT or VCB, the decoded
-  credential; otherwise the credential as sent.
-
-### Changed
-- In `vcalm-v1`, `POST /credentials/verify` no longer includes `credential`
-  unless `options.returnCredential` is `true`, as VCALM describes.
+  credential; otherwise the credential as sent. When `false`, `credential` is
+  omitted. When not provided, the response is unchanged: it includes
+  `credential` only if verification produced one.
 
 ## 24.4.2 - 2026-12-04
 
