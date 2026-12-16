@@ -9,6 +9,18 @@
   credential; otherwise the credential as sent. When `false`, `credential` is
   omitted. When not provided, the response is unchanged: it includes
   `credential` only if verification produced one.
+- Add `options.returnHint` to `POST /credentials/verify` and
+  `POST /presentations/verify`, and `verifyOptions.returnHint` as a verifier
+  instance default. In `vcalm-v1`, when `returnCredential` or
+  `returnPresentation` is `true` and verification passed, the named mapping
+  is applied to the returned payload. An unknown hint or a failed mapping
+  returns the payload unchanged with a `problemDetails` entry; a mapping
+  error's message is included only if the error is marked public. Mappings
+  are registered with the exported `registerReturnHint`; matchers see
+  `application/vc` or `application/vp` for a payload that is not enveloped.
+  An instance `verifyOptions.returnHint` must name a registered hint, so an
+  instance whose hint is no longer registered can't be updated until the hint
+  is changed or removed.
 
 ## 24.4.2 - 2026-12-04
 
