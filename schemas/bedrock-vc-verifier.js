@@ -211,7 +211,7 @@ export const verifyOptions = {
     // deprecated; use `mdoc` instead
     required: ['mdl']
   }, {
-    required: ['returnHint']
+    required: ['returnMediaType']
   }],
   additionalProperties: false,
   properties: {
@@ -241,7 +241,7 @@ export const verifyOptions = {
     mdoc: mdocVerificationOptions,
     // deprecated, use `mdoc` instead
     mdl: mdocVerificationOptions,
-    returnHint: {
+    returnMediaType: {
       type: 'string',
       minLength: 1,
       maxLength: 256
@@ -267,7 +267,7 @@ export function verifyCredentialBody() {
       options: {
         type: 'object',
         properties: {
-          returnHint: {
+          returnMediaType: {
             type: 'string',
             minLength: 1,
             maxLength: 256
@@ -294,7 +294,7 @@ export function verifyPresentationBody() {
       options: {
         type: 'object',
         properties: {
-          returnHint: {
+          returnMediaType: {
             type: 'string',
             minLength: 1,
             maxLength: 256

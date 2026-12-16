@@ -28,8 +28,9 @@ describe('problem details', () => {
     });
 
     it('tags an error with a type this service defines', () => {
-      const error = tagProblemType(new Error('x'), 'RETURN_HINT_NOT_APPLIED');
-      deepStrictEqual(error.details.problemType, 'RETURN_HINT_NOT_APPLIED');
+      const problemType = 'RETURN_MEDIA_TYPE_NOT_APPLIED';
+      const error = tagProblemType(new Error('x'), problemType);
+      deepStrictEqual(error.details.problemType, problemType);
     });
 
     it('throws for an unknown problem type', () => {
@@ -83,17 +84,17 @@ describe('problem details', () => {
         Object.keys(PROBLEM_TYPES).sort(),
         [...cases.map(({problemType}) => problemType),
           'CRYPTOGRAPHIC_SECURITY_ERROR', 'RANGE_ERROR',
-          'RETURN_HINT_NOT_APPLIED'].sort());
+          'RETURN_MEDIA_TYPE_NOT_APPLIED'].sort());
     });
 
     it('uses the full type of a type this service defines', () => {
       deepStrictEqual(
         problemDetails({
-          problemType: 'RETURN_HINT_NOT_APPLIED', detail: 'some detail'
+          problemType: 'RETURN_MEDIA_TYPE_NOT_APPLIED', detail: 'some detail'
         }), {
           type: 'tag:digitalbazaar.com,2026:vc-verifier:' +
-            'return-hint-not-applied',
-          title: 'Return hint not applied',
+            'return-media-type-not-applied',
+          title: 'Return media type not applied',
           detail: 'some detail'
         });
     });
