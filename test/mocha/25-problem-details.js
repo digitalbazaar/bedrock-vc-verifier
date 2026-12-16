@@ -27,6 +27,12 @@ describe('problem details', () => {
       });
     });
 
+    it('tags an error with a type this service defines', () => {
+      const problemType = 'RETURN_MEDIA_TYPE_NOT_APPLIED';
+      const error = tagProblemType(new Error('x'), problemType);
+      deepStrictEqual(error.details.problemType, problemType);
+    });
+
     it('throws for an unknown problem type', () => {
       throws(() => tagProblemType(new Error('x'), 'BOGUS'), /Unknown/);
     });
@@ -77,7 +83,20 @@ describe('problem details', () => {
       deepStrictEqual(
         Object.keys(PROBLEM_TYPES).sort(),
         [...cases.map(({problemType}) => problemType),
-          'CRYPTOGRAPHIC_SECURITY_ERROR', 'RANGE_ERROR'].sort());
+          'CRYPTOGRAPHIC_SECURITY_ERROR', 'RANGE_ERROR',
+          'RETURN_MEDIA_TYPE_NOT_APPLIED'].sort());
+    });
+
+    it('uses the full type of a type this service defines', () => {
+      deepStrictEqual(
+        problemDetails({
+          problemType: 'RETURN_MEDIA_TYPE_NOT_APPLIED', detail: 'some detail'
+        }), {
+          type: 'tag:digitalbazaar.com,2026:vc-verifier:' +
+            'return-media-type-not-applied',
+          title: 'Return media type not applied',
+          detail: 'some detail'
+        });
     });
 
     it('defaults an untagged error to the proof verification error', () => {
