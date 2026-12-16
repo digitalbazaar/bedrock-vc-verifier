@@ -23,6 +23,12 @@
   `verifyOptions.returnMediaType` must have a registered mapping, so an
   instance whose mapping is no longer registered can't be updated until the
   media type is changed or removed.
+- Add a return mapping from a verified mdoc mDL to an unsigned vDL. With
+  `returnMediaType` `application/vc`, a credential is returned as a vDL; with
+  `application/vp`, a presentation is returned holding one. Dates the mdoc
+  holds without a time are given as midnight UTC (`YYYY-MM-DDT00:00:00Z`), as
+  the vDL context types them as `xsd:dateTime`. Values with no JSON form are
+  converted or left out. See the README for the full mapping.
 
 ## 24.4.2 - 2026-12-04
 
